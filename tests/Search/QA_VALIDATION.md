@@ -180,7 +180,7 @@ Local PR evidence already captured:
 
 Useful QA evidence queries:
 
-Virginia examples are shown below. For Ireland, replace `virginia_dev_saayam_rdbms` with `proposed_saayam`.
+Virginia examples are shown below. On Ireland QA/RDS, replace `virginia_dev_saayam_rdbms` with `ireland_dev_saayam_rdbms` (the schema in `ddl/Tables/Scripts/ireland_dev_saayam_rdbms.sql`); `proposed_saayam` is only the local test clone.
 
 ```sql
 SELECT extname

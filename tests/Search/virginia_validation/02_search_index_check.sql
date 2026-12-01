@@ -14,6 +14,7 @@ BEGIN
             ('idx_request_subj_trgm'),
             ('idx_request_desc_trgm'),
             ('idx_request_loc_trgm'),
+            ('idx_request_cat_id'),
             ('idx_help_categories_name_fts'),
             ('idx_help_categories_name_trgm'),
             ('idx_users_search_vector'),

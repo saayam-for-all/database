@@ -271,4 +271,56 @@ BEGIN
     END IF;
 END $$;
 
+-- Issue #246 drops users.user_category_id in Virginia; categories move to user_category_map.
+-- search_users must keep working without reinstalling the search scripts.
+ALTER TABLE virginia_dev_saayam_rdbms.users DROP COLUMN user_category_id;
+
+DO $$
+DECLARE
+    result_count INT;
+    cat_id INT;
+BEGIN
+    SELECT count(*), max(user_category_id)
+    INTO result_count, cat_id
+    FROM virginia_dev_saayam_rdbms.search_users(
+        'fn-admin@example.test',
+        1,
+        NULL::VARCHAR(255),
+        4::SMALLINT,
+        NULL::VARCHAR(255)[]
+    );
+
+    IF result_count <> 1 OR cat_id IS NOT NULL THEN
+        RAISE EXCEPTION 'search_users without user_category_id failed: count %, category %', result_count, cat_id;
+    END IF;
+END $$;
+
+CREATE TABLE virginia_dev_saayam_rdbms.user_category_map (
+    user_id VARCHAR(255) NOT NULL,
+    user_category_id INT NOT NULL,
+    PRIMARY KEY (user_id, user_category_id)
+);
+
+INSERT INTO virginia_dev_saayam_rdbms.user_category_map (user_id, user_category_id)
+VALUES ('fn-admin', 1), ('fn-admin', 4);
+
+DO $$
+DECLARE
+    cat_id INT;
+BEGIN
+    SELECT user_category_id
+    INTO cat_id
+    FROM virginia_dev_saayam_rdbms.search_users(
+        'fn-admin@example.test',
+        1,
+        NULL::VARCHAR(255),
+        4::SMALLINT,
+        NULL::VARCHAR(255)[]
+    );
+
+    IF cat_id IS DISTINCT FROM 4 THEN
+        RAISE EXCEPTION 'search_users user_category_map after #246 failed: %', cat_id;
+    END IF;
+END $$;
+
 ROLLBACK;
